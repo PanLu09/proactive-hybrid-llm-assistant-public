@@ -1,0 +1,17 @@
+name: a3-assistant
+version: "0.1.0"
+description: >-
+  CSCI 599 HW3 assistant tools: email (read and draft; sending only after the
+  user approves in Telegram with a one-time code), calendar (read-only from the
+  private ICS feed) and weather (Open-Meteo, no key).
+provides_tools:
+  - list_unread
+  - read_email
+  - draft_reply
+  - request_send
+  - calendar_events
+  - weather_forecast
+requires_env:
+  - GMAIL_ADDRESS
+  - GMAIL_APP_PASSWORD
+  - CALENDAR_ICS_URL

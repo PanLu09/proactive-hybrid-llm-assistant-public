@@ -1,0 +1,38 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+
+# Agent state and backups (may contain private test data)
+state/
+backups/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Course handouts, demo video and submission archives
+*.pdf
+*.mp4
+*.zip
+
+# Public skill tap: a separate git repository, published on GitHub on its own
+skill-tap/
+
+# Course-provided files for the grader-access and video instructions; not ours to submit
+Assignment3_local_Gemma_scripts/
+# demo video recordings (uploaded to Brightspace separately)
+recording/
+# submission ZIP (uploaded to Brightspace)
+dist/

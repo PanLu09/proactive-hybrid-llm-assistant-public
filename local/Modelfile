@@ -1,0 +1,5 @@
+# Adapted from Assignment_3_Setup_Recommendations.pdf §4.2 (E2B Modelfile example) — served context raised from 32768 to 65536 because Hermes needs at least 64K.
+# Ollama's default served context is 4096, so the router must request this custom tag, not plain gemma4:e2b.
+# Build: ollama create gemma4-a3:e2b -f local/Modelfile
+FROM gemma4:e2b
+PARAMETER num_ctx 65536

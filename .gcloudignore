@@ -1,0 +1,31 @@
+# What `gcloud builds submit` must never upload: secrets, state, local tooling (same as .dockerignore).
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.venv/
+state/
+backups/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.pdf
+*.mp4
+*.zip
+tests/
+router/tests/
+local/
+# Documents and test data are not part of the image.
+.DS_Store
+CLAUDE.md
+GUIDE.md
+PLAN.md
+PROCESS_LOG*.md
+personalization/persona.md
+test_data/
+requirements-dev.txt
+Assignment3_local_Gemma_scripts/
+# demo video recordings (uploaded to Brightspace separately)
+recording/

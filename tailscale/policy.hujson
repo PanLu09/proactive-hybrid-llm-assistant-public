@@ -1,0 +1,29 @@
+// Tailnet policy for the CSCI 599 HW3 assistant (2026-11-13).
+// Paste into login.tailscale.com/admin/acls after replacing 100.x.y.z with the laptop's
+// tailnet IPv4 address (`tailscale ip -4` on the laptop).
+//
+// Setup Rec 2.4: "Restrict access with a tailnet policy allowing the cloud agent identity to reach
+// only the intended laptop and TCP port." Before this policy the container could also open ports
+// 5000 and 7000 on the laptop (macOS AirPlay receiver), because the default policy allows everything.
+{
+	// Auth keys for the cloud container carry tag:a3-agent; admins may create them.
+	"tagOwners": {
+		"tag:a3-agent": ["autogroup:admin"],
+	},
+
+	"hosts": {
+		"a3-laptop": "100.x.y.z",
+	},
+
+	"grants": [
+		// The cloud container may open TCP 11434 on the laptop (Tailscale Serve -> Ollama), nothing else.
+		{"src": ["tag:a3-agent"], "dst": ["a3-laptop"], "ip": ["tcp:11434"]},
+		// The owner's own devices keep reaching each other. Nothing may reach the container.
+		{"src": ["autogroup:member"], "dst": ["autogroup:self"], "ip": ["*"]},
+	],
+
+	// Checked by the policy editor before it saves.
+	"tests": [
+		{"src": "tag:a3-agent", "accept": ["a3-laptop:11434"], "deny": ["a3-laptop:5000", "a3-laptop:7000", "a3-laptop:22"]},
+	],
+}

@@ -1,0 +1,81 @@
+# Hermes configuration for the CSCI 599 HW3 assistant (Hermes v0.21.5, tag v2026.9.24).
+# Source of truth: scripts/install_hermes_files.sh copies this file to $HERMES_HOME/config.yaml.
+# No secrets here: keys come from $HERMES_HOME/.env (local) or Secret Manager (deployed).
+
+timezone: America/Los_Angeles   # the container clock is UTC; briefings and cron times are Los Angeles time
+
+model:
+  # Every model call goes to the hybrid router (router/app.py), which picks NIM or local Gemma
+  # and adds the NIM key itself.
+  provider: custom
+  base_url: http://127.0.0.1:8088/v1
+  api_key: local-proxy-no-key
+  default: nvidia/nemotron-3-ultra-550b-a55b
+  context_length: 65536   # the local Gemma window (local/Modelfile); the router must fit both models
+
+# Only the tools the assistant needs. The default hermes-telegram preset includes terminal and
+# file tools, which would let a chat message run commands. a3_mail_send (request_send) is left
+# out of cron so an unattended run can never ask to send email (approval gate).
+platform_toolsets:
+  telegram: [todo, memory, web, skills, a3_mail, a3_mail_send, a3_calendar, a3_weather]
+  cli: [todo, memory, web, skills, a3_mail, a3_mail_send, a3_calendar, a3_weather]
+  api_server: [todo, memory, web, skills, a3_mail, a3_mail_send, a3_calendar, a3_weather]   # graders
+  cron: [todo, memory, web, skills, a3_mail, a3_calendar, a3_weather]
+
+# Plugin toolsets are ON for every platform unless they are listed here as "known" for that
+# platform and left out of its platform_toolsets list (hermes_cli/tools_config.py,
+# _enabled_plugin_toolsets). Without this block cron would get a3_mail_send.
+known_plugin_toolsets:
+  telegram: [a3_calendar, a3_mail, a3_mail_send, a3_weather]
+  cli: [a3_calendar, a3_mail, a3_mail_send, a3_weather]
+  api_server: [a3_calendar, a3_mail, a3_mail_send, a3_weather]
+  cron: [a3_calendar, a3_mail, a3_mail_send, a3_weather]
+
+# Tool search hides every plugin tool behind tool_search/tool_call (tools/tool_search.py).
+# Local Gemma then never called draft_reply after reading an email: 0/5 drafts saved with it on,
+# 5/5 with it off (2026-11-12, same prompt through the Hermes CLI). Our tool list is small anyway.
+tools:
+  tool_search:
+    enabled: "off"
+
+# The image's SQLite (Debian bookworm, 3.40.1) has the WAL-reset corruption bug
+# (https://sqlite.org/wal.html#walresetbug); Hermes warned about it at the first cloud start
+# (2026-11-13). DELETE journal mode avoids WAL entirely; our write load is small.
+database:
+  journal_mode: delete
+
+# Hermes must not pip-install packages while it runs. In the cloud it tried to install boto3 on the
+# first request; the read-only venv stopped it, and this makes the refusal explicit (tools/lazy_deps.py).
+security:
+  allow_lazy_installs: false
+
+agent:
+  # Removed everywhere even if a platform list re-adds them.
+  disabled_toolsets: [terminal, file, browser, code_execution, delegation]
+
+plugins:
+  enabled: [a3-assistant]   # hermes/plugins/a3-assistant: email, calendar, weather tools
+
+web:
+  backend: tavily           # TAVILY_API_KEY in .env
+
+skills:
+  write_approval: true      # the model may not create or edit skills without approval
+
+# Hermes keeps each scheduled run's output in cron/output/<job_id>/ (default: the last 50 per job). The
+# grader web chat shows delivered reminders, briefings and recaps from there; the meeting check runs every
+# 10 minutes, so 1000 runs keep about a week of reminders instead of about eight hours.
+cron:
+  output_retention: 1000
+
+# Single-writer memory: no background review that replays
+# conversations and writes memory outside the turn.
+auxiliary:
+  background_review:
+    enabled: false
+memory:
+  nudge_interval: 0
+
+onboarding:
+  seen:
+    busy_input_prompt: true
